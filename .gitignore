@@ -34,6 +34,7 @@ tmp/
 
 # Large raw public datasets (download via ml/train_models.py or docs instructions)
 datasets/raw/phiusiil_urls.csv
+datasets/raw/smishing_combined.csv
 
 # IDE / OS
 .vscode/
