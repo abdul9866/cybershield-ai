@@ -1,0 +1,33 @@
+# Render Blueprint for CyberShield AI Backend (FastAPI + Docker)
+# Deploy via Render Dashboard -> New -> Blueprint -> connect GitHub repository.
+
+services:
+  - type: web
+    name: cybershield-ai-api
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false   # Paste your Supabase PostgreSQL pooled connection string
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false   # Paste your Vercel frontend URL, e.g. https://cybershield-ai.vercel.app
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
