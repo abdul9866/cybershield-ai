@@ -31,8 +31,8 @@ services:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-changeme_local_pg}@postgres:5432/cybershield
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace_with_64_char_secret_key}
       CORS_ORIGINS: http://localhost:5173,http://localhost:3000
-      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@cybershield.app}
-      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-ChangeMeAdmin2026!}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
     ports:
       - "8000:8000"
 

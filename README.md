@@ -18,7 +18,7 @@
 | 1 | **Authentication & RBAC** (Register, Login, Logout, JWT, Bcrypt, Forgot/Reset Password, Profile, Normal User vs Admin) | Complete |
 | 2 | **User Dashboard** (Live DB stats, protection status, 4 quick scans, recent results, safety tips, PDF p.5 layout) | Complete |
 | 3 | **SMS Fraud Detection** (Trained TF-IDF + Logistic Regression on UCI SMS + Indian Scam Supplement) | Complete |
-| 4 | **Phishing URL Detection** (Trained Random Forest on 24,000 PhiUSIIL URLs, 28 lexical features, SSRF-safe — never visits URLs) | Complete |
+| 4 | **Phishing URL Detection** (Trained **Logistic Regression v2.0.0-large** on **201,040** balanced PhiUSIIL URLs, 28 lexical features, SSRF-safe — never visits URLs) | Complete |
 | 5 | **Centralized Risk Assessment Engine** (LOW 0–29, MEDIUM 30–69, HIGH 70–100; separate `model_confidence` & uncertain flag) | Complete |
 | 6 | **Explainable AI (XAI)** (Exact token weights, matched scam patterns, lexical URL anomalies) | Complete |
 | 7 | **Telugu & English Multilingual Support** (Full UI, navigation, results, explanations, guides, downloads in EN & తెలుగు) | Complete |
@@ -47,13 +47,31 @@ All metrics were produced reproducibly by `python -m ml.train_models` on held-ou
 | LinearSVC (Calibrated) | — | 0.9883 | 0.9670 | 0.9362 | 0.9514 | 0.0044 | 0.041 ms |
 | RandomForest | — | 0.9909 | 1.0000 | 0.9255 | 0.9613 | 0.0000 | 0.393 ms |
 
-### 2. Phishing URL Detection — PhiUSIIL Dataset (24,000 balanced URLs, 28 lexical features)
+### 2. Phishing URL Detection — Production Model (`phishing_url_model.joblib` `v2.0.0-large`)
 
-| Model | Val F1 | Test Accuracy | Precision | Recall | F1-Score | FPR | Avg Latency |
+Trained on the **full balanced PhiUSIIL Phishing URL Dataset** (UCI ID 967; **201,040** unique URLs: 100,520 legitimate + 100,520 phishing; 30,156 held-out test URLs; 28 lexical SSRF-safe features). Full report in [`docs/LARGE_SCALE_BENCHMARK.md`](docs/LARGE_SCALE_BENCHMARK.md).
+
+| Model (201,040 balanced URLs) | Val F1 | Test Accuracy | Precision | Recall | F1-Score | FPR | Avg Latency |
 |-------|--------|---------------|-----------|--------|----------|-----|-------------|
-| LogisticRegression | — | 0.9947 | 1.0000 | 0.9894 | 0.9947 | 0.0000 | <0.01 ms |
-| **RandomForest (Selected)** | **0.9986** | **0.9950** | 0.9994 | 0.9906 | **0.9950** | 0.0006 | 0.025 ms |
-| GradientBoosting | — | 0.9947 | 0.9983 | 0.9911 | 0.9947 | 0.0017 | 0.003 ms |
+| **LogisticRegression *(Active Production v2.0.0-large)*** | **0.9980** | **0.9975** | **0.9999** | 0.9952 | **0.9975** | **0.0001** | **0.0002 ms** |
+| GradientBoosting *(Comparison)* | 0.9979 | 0.9975 | 0.9997 | 0.9954 | 0.9975 | 0.0003 | 0.0022 ms |
+| RandomForest *(Comparison)* | 0.9975 | 0.9971 | 0.9996 | 0.9947 | 0.9971 | 0.0004 | 0.0031 ms |
+
+*(Note: An earlier 24,000-sample `RandomForest v1.0.0` baseline is archived in `docs/ML_EVALUATION_REPORT.md` for comparison only. `backend/app/db/init_db.py` now syncs Admin Dashboard metrics directly from the actual loaded `.joblib` artifacts.)*
+
+---
+
+## Project Scope Audit (vs. Proposal)
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| **React Web Application** | **Implemented** | Complete accessibility-first UI: Simple/Advanced modes, Traffic-Light results, Telugu TTS, Unified Smart Scanner, Picture Scam Guides, EN/TE switch, Admin Analytics |
+| **FastAPI Backend + ML + OCR + QR** | **Implemented** | REST APIs, JWT/RBAC, SSRF-safe lexical URL model (`v2.0.0-large`), SMS model (`v1.0.0`), RapidOCR, OpenCV QR decoder |
+| **PostgreSQL Schema + Alembic** | **Implemented** | 11 normalized tables (`database/schema.sql`, `0001_initial_schema.py`); live Supabase DB awaits user credentials |
+| **Speak Your Problem (Telugu STT)** | **Future-Ready Stub** | Architecture endpoint `GET /api/speech/status` & `POST /api/speech/transcribe-draft` (returns `501` until approved provider configured) |
+| **External Alerts & Threat Intel** | **Optional / Env-Ready** | SMTP, Twilio, Google Safe Browsing & VirusTotal activate when keys are supplied |
+| **Android App (Flutter)** | **Future Module** | Scoped in proposal; **not implemented** in this web repository |
+| **Chrome Extension (JavaScript)** | **Future Module** | Scoped in proposal; **not implemented** in this web repository |
 
 ---
 
@@ -89,7 +107,11 @@ uvicorn app.main:app --reload --port 8000
 
 - API Base URL: `http://localhost:8000/api`
 - Swagger UI Docs: `http://localhost:8000/docs`
-- Default dev admin (override via `.env`!): `admin@cybershield.app` / `Admin@CyberShield2026!`
+- **Secure Admin Creation (no hardcoded credentials):**
+  ```bash
+  cd backend
+  python scripts/create_admin.py
+  ```
 
 ### 2. Frontend (React + Vite)
 

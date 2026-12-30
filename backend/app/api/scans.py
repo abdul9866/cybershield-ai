@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import math
+import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -323,6 +324,164 @@ async def scan_qr(
         model_type_key="phishing_url" if assessment.extracted_details.get("qr_payload_type") == "url" else None,
     )
     return _build_response(scan_id, "qr", summary, qr_payload, assessment, lang, saved, ts)
+
+
+_URL_LIKE_RE = re.compile(
+    r"^(?:https?://\S+|www\.\S+|[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?:/\S*)?)$",
+    re.IGNORECASE,
+)
+
+
+@router.post("/scan/smart")
+async def scan_smart(
+    text: Optional[str] = Form(default=None),
+    hint_type: str = Form(default="auto"),
+    language: Optional[str] = Form(default=None),
+    file: Optional[UploadFile] = File(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    _rl: None = Depends(check_scan_rate_limit),
+):
+    """Unified 'ONE BIG CHECK BUTTON' endpoint.
+
+    Automatically routes input to QR decoder, Screenshot OCR, URL phishing model,
+    or SMS fraud model. If text input is ambiguous, returns an explicit request
+    for the user to choose SMS or URL rather than guessing blindly.
+    """
+    lang = _get_user_lang(current_user, language)
+    engine = get_risk_engine()
+    hint = (hint_type or "auto").lower().strip()
+
+    # Case A: Image upload -> try QR first (unless user explicitly hinted 'image'), else OCR
+    if file is not None and file.filename:
+        settings = get_settings()
+        data = await file.read()
+        ok, err = validate_image_upload(file.filename or "", file.content_type or "", data, settings.max_upload_bytes)
+        if not ok:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=err)
+
+        if hint != "image":
+            try:
+                qr_payload = decode_qr_from_image(data)
+            except Exception:
+                qr_payload = None
+            if qr_payload:
+                assessment = analyze_qr_payload(qr_payload)
+                assessment.extracted_details["image_retained"] = False
+                assessment.extracted_details["detected_input_type"] = "qr"
+                summary = f"[QR] {qr_payload[:130]}"
+                scan_id, saved, ts = _persist_scan(
+                    db=db,
+                    user=current_user,
+                    scan_type="qr",
+                    input_summary=summary,
+                    assessment=assessment,
+                    extracted_text=qr_payload,
+                    source_meta={"detected_input_type": "qr", "image_retained": False},
+                    model_type_key="phishing_url" if assessment.extracted_details.get("qr_payload_type") == "url" else None,
+                )
+                resp = _build_response(scan_id, "qr", summary, qr_payload, assessment, lang, saved, ts).model_dump()
+                resp["detected_input_type"] = "qr"
+                resp["ambiguous"] = False
+                return resp
+            if hint == "qr":
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="No QR code found in this image. Please upload a clear QR code picture.",
+                )
+
+        # Fall back to OCR screenshot reading
+        try:
+            extracted_text, ocr_conf = extract_text_from_image(data)
+        except Exception as exc:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Could not read image text: {exc}")
+        if not extracted_text or len(extracted_text.strip()) < 3:
+            return {
+                "ambiguous": True,
+                "detected_input_type": "unknown_image",
+                "options": ["image", "qr"],
+                "message_en": "We could not find a QR code or readable text in this picture. Please upload a clearer photo or pick what type it is.",
+                "message_te": "ఈ చిత్రంలో QR కోడ్ లేదా చదవగల టెక్స్ట్ కనిపించలేదు. దయచేసి స్పష్టమైన ఫోటోను అప్‌లోడ్ చేయండి లేదా రకాన్ని ఎంచుకోండి.",
+            }
+        assessment = engine.assess_sms(extracted_text)
+        assessment.extracted_details["ocr_confidence"] = ocr_conf
+        assessment.extracted_details["image_retained"] = False
+        assessment.extracted_details["detected_input_type"] = "image"
+        summary = f"[Screenshot] {extracted_text.replace(chr(10), ' ')[:120]}"
+        scan_id, saved, ts = _persist_scan(
+            db=db,
+            user=current_user,
+            scan_type="image",
+            input_summary=summary,
+            assessment=assessment,
+            extracted_text=extracted_text,
+            source_meta={"ocr_confidence": ocr_conf, "detected_input_type": "image", "image_retained": False},
+            model_type_key="sms_fraud",
+        )
+        resp = _build_response(scan_id, "image", summary, extracted_text, assessment, lang, saved, ts).model_dump()
+        resp["detected_input_type"] = "image"
+        resp["ambiguous"] = False
+        return resp
+
+    # Case B: Text input -> URL vs SMS vs ambiguous
+    cleaned_text = (text or "").strip()
+    if len(cleaned_text) < 3:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please paste a suspicious message, website link, or upload a screenshot/QR image.",
+        )
+
+    if hint == "url":
+        detected = "url"
+    elif hint == "sms":
+        detected = "sms"
+    elif _URL_LIKE_RE.match(cleaned_text) and " " not in cleaned_text:
+        detected = "url"
+    elif len(cleaned_text.split()) <= 2 and "." in cleaned_text and " " in cleaned_text:
+        return {
+            "ambiguous": True,
+            "detected_input_type": "ambiguous",
+            "options": ["sms", "url"],
+            "message_en": "Is this a website link or a text message? Please choose one button below.",
+            "message_te": "ఇది వెబ్‌సైట్ లింకా లేక టెక్స్ట్ సందేశమా? దయచేసి క్రింది వాటిలో ఒకదాన్ని ఎంచుకోండి.",
+        }
+    else:
+        detected = "sms"
+
+    if detected == "url":
+        assessment = engine.assess_url(cleaned_text)
+        summary = cleaned_text[:180]
+        scan_id, saved, ts = _persist_scan(
+            db=db,
+            user=current_user,
+            scan_type="url",
+            input_summary=summary,
+            assessment=assessment,
+            extracted_text=cleaned_text,
+            source_meta={"hostname": assessment.extracted_details.get("hostname"), "url_fetched": False, "smart_route": True},
+            model_type_key="phishing_url",
+        )
+        resp = _build_response(scan_id, "url", summary, None, assessment, lang, saved, ts).model_dump()
+        resp["detected_input_type"] = "url"
+        resp["ambiguous"] = False
+        return resp
+
+    assessment = engine.assess_sms(cleaned_text)
+    summary = cleaned_text[:140]
+    scan_id, saved, ts = _persist_scan(
+        db=db,
+        user=current_user,
+        scan_type="sms",
+        input_summary=summary,
+        assessment=assessment,
+        extracted_text=cleaned_text,
+        source_meta={"length": len(cleaned_text), "smart_route": True},
+        model_type_key="sms_fraud",
+    )
+    resp = _build_response(scan_id, "sms", summary, None, assessment, lang, saved, ts).model_dump()
+    resp["detected_input_type"] = "sms"
+    resp["ambiguous"] = False
+    return resp
 
 
 @router.get("/dashboard", response_model=DashboardResponse)

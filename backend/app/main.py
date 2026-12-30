@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, reports, scans, settings_api
+from app.api import admin, auth, reports, scans, settings_api, speech
 from app.core.config import get_settings
 from app.db.init_db import ensure_tables, seed_initial_admin, sync_model_versions
 from app.db.session import SessionLocal
@@ -88,6 +88,7 @@ app.include_router(scans.router, prefix=prefix)
 app.include_router(reports.router, prefix=prefix)
 app.include_router(settings_api.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)
+app.include_router(speech.router, prefix=prefix)
 
 
 @app.get("/", tags=["Health"])

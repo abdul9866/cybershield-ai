@@ -1,5 +1,10 @@
 # CyberShield AI — Machine Learning Evaluation Report
 
+> **Active Production Model Audit (Verified from `.joblib` Artifacts):**
+> - **SMS Fraud Detector (`trained_models/sms_fraud_model.joblib`):** `v1.0.0` — `TF-IDF (1-2 grams) + Logistic Regression (balanced)` (5,142 deduplicated UCI SMS + 126 CyberShield-IN supplement = 5,268 total).
+> - **Phishing URL Detector (`trained_models/phishing_url_model.joblib`):** **`v2.0.0-large` — `LogisticRegression` (StandardScaler + LogisticRegression)** trained on **201,040 balanced PhiUSIIL URLs** (Acc `0.9975`, P `0.9999`, R `0.9952`, F1 `0.9975`, FPR `0.0001`). See [`LARGE_SCALE_BENCHMARK.md`](LARGE_SCALE_BENCHMARK.md).
+> - *The 24,000-sample `RandomForest v1.0.0` table below is retained strictly as the initial baseline comparison.*
+
 **Generated:** 2026-12-30T09:00:41.120498+00:00
 
 All metrics below were produced by running `python -m ml.train_models` on real held-out test splits with zero data leakage.

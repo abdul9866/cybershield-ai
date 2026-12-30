@@ -753,7 +753,7 @@ def build_html() -> str:
 cd backend &amp;&amp; pip install -r requirements.txt                      cd frontend &amp;&amp; npm install
 python -m uvicorn app.main:app --reload --port 8000                npm run dev</pre>
 
-<p style="font-size:8.3pt;"><strong>Default local demo admin login:</strong> <code>admin@cybershield.app</code> &nbsp;/&nbsp; <code>Admin@CyberShield2026!</code> <em>(Change before public deploy!)</em></p>
+<p style="font-size:8.3pt;"><strong>Secure admin setup (never hardcode passwords!):</strong> Run <code>cd backend ; python scripts/create_admin.py</code> to create or rotate an admin account interactively using hidden input + bcrypt hashing.</p>
 
 <pre style="padding:7px 10px; font-size:7.3pt; line-height:1.35;">python -m pytest tests/ -v                 # Backend + ML + OCR + UPI QR + RBAC + Isolation (8/8 passing)
 cd frontend ; npm test                     # Vitest + React Testing Library component tests (4/4 passing)

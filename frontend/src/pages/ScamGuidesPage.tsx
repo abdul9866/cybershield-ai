@@ -4,6 +4,7 @@ import api from '../services/api';
 import type { ScamGuide } from '../types';
 import { useApp } from '../context/AppContext';
 import { RiskBadge } from '../components/RiskBadge';
+import { ScamIllustrations } from '../components/ScamIllustrations';
 
 export const ScamGuidesPage: React.FC = () => {
   const { language, t } = useApp();
@@ -57,6 +58,8 @@ export const ScamGuidesPage: React.FC = () => {
 
               {isOpen && (
                 <div className="space-y-4 border-t border-slate-200 px-5 pb-5 pt-4 text-sm dark:border-slate-800">
+                  {/* Friendly 3-step picture-based story */}
+                  <ScamIllustrations categoryId={g.id} />
                   <p className="leading-relaxed text-slate-700 dark:text-slate-300">{what}</p>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -3,18 +3,22 @@ import api, { TOKEN_KEY } from '../services/api';
 import type { Language, Theme, User, UserSettings } from '../types';
 import { getTranslations } from '../i18n/translations';
 
+export type PresentationMode = 'simple' | 'advanced';
+
 interface AppContextValue {
   user: User | null;
   settings: UserSettings | null;
   authLoading: boolean;
   language: Language;
   theme: Theme;
+  presentationMode: PresentationMode;
   t: ReturnType<typeof getTranslations>;
   login: (token: string, user: User) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   setLanguage: (lang: Language) => Promise<void>;
   setTheme: (theme: Theme) => Promise<void>;
+  setPresentationMode: (mode: PresentationMode) => void;
   updateSettingsState: (s: UserSettings) => void;
 }
 
@@ -22,6 +26,7 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 const LANG_KEY = 'cybershield_lang';
 const THEME_KEY = 'cybershield_theme';
+const MODE_KEY = 'cybershield_presentation_mode';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -33,8 +38,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'light' ? 'light' : 'dark';
+    return saved === 'dark' ? 'dark' : 'light';
   });
+  const [presentationMode, setPresentationModeState] = useState<PresentationMode>(() => {
+    const saved = localStorage.getItem(MODE_KEY);
+    return saved === 'advanced' ? 'advanced' : 'simple';
+  });
+
+  const setPresentationMode = useCallback((mode: PresentationMode) => {
+    setPresentationModeState(mode);
+    localStorage.setItem(MODE_KEY, mode);
+  }, []);
 
   // Apply theme class to document root
   useEffect(() => {
@@ -148,12 +162,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     authLoading,
     language,
     theme,
+    presentationMode,
     t: getTranslations(language),
     login,
     logout,
     refreshUser,
     setLanguage,
     setTheme,
+    setPresentationMode,
     updateSettingsState: setSettings,
   };
 

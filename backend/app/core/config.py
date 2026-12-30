@@ -32,8 +32,10 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
 
-    INITIAL_ADMIN_EMAIL: str = "admin@cybershield.app"
-    INITIAL_ADMIN_PASSWORD: str = "Admin@CyberShield2026!"
+    # Set securely via environment variables or use backend/scripts/create_admin.py
+    # Never hardcode administrator credentials in source code or repositories.
+    INITIAL_ADMIN_EMAIL: str = ""
+    INITIAL_ADMIN_PASSWORD: str = ""
     INITIAL_ADMIN_NAME: str = "CyberShield Administrator"
 
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 120

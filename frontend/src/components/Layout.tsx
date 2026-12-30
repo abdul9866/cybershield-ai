@@ -4,24 +4,24 @@ import {
   Bell,
   BookOpen,
   Check,
-  FileWarning,
-  Globe,
-  History,
+  Clock,
+  FileText,
   Home,
   Image as ImageIcon,
   LayoutDashboard,
-  Link2,
+  Link as LinkIcon,
   LogOut,
-  MessageSquareWarning,
+  MessageSquare,
   Moon,
-  PhoneCall,
+  Phone,
   QrCode,
   Settings,
   Shield,
+  ShieldAlert,
   Sun,
-  FileText,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { LanguageSwitch } from './LanguageSwitch';
 import api from '../services/api';
 
 interface AppNotification {
@@ -73,20 +73,20 @@ export const Layout: React.FC = () => {
 
   const navItems = [
     { to: '/dashboard', label: t.nav.home, icon: Home },
-    { to: '/scan/sms', label: t.nav.smsScan, icon: MessageSquareWarning },
-    { to: '/scan/url', label: t.nav.urlScan, icon: Link2 },
+    { to: '/scan/sms', label: t.nav.smsScan, icon: MessageSquare },
+    { to: '/scan/url', label: t.nav.urlScan, icon: LinkIcon },
     { to: '/scan/image', label: t.nav.imageScan, icon: ImageIcon },
     { to: '/scan/qr', label: t.nav.qrScan, icon: QrCode },
     { to: '/guides', label: t.nav.guides, icon: BookOpen },
-    { to: '/scammed', label: t.nav.scammed, icon: FileWarning },
-    { to: '/history', label: t.nav.history, icon: History },
+    { to: '/scammed', label: t.nav.scammed, icon: ShieldAlert },
+    { to: '/history', label: t.nav.history, icon: Clock },
     { to: '/reports', label: t.nav.reports, icon: FileText },
     { to: '/settings', label: t.nav.settings, icon: Settings },
   ];
 
   const mobileBottomItems = [
     { to: '/dashboard', label: t.nav.home, icon: Home },
-    { to: '/history', label: t.nav.history, icon: History },
+    { to: '/history', label: t.nav.history, icon: Clock },
     { to: '/reports', label: t.nav.reports, icon: FileText },
     { to: '/settings', label: t.nav.settings, icon: Settings },
   ];
@@ -138,20 +138,15 @@ export const Layout: React.FC = () => {
         </nav>
 
         <div className="border-t border-slate-200 p-3 dark:border-slate-800/80">
-          <div className="mb-2 rounded-xl bg-red-500/10 p-2.5 text-xs text-red-700 dark:text-red-300">
-            <div className="flex items-center gap-1.5 font-bold">
-              <PhoneCall className="h-3.5 w-3.5" />
-              Helpline: 1930
+          <a
+            href="tel:1930"
+            className="mb-2 block rounded-xl bg-red-600 p-2.5 text-center text-xs font-extrabold text-white shadow-sm transition hover:bg-red-700"
+          >
+            <div className="flex items-center justify-center gap-1.5">
+              <Phone className="h-4 w-4" strokeWidth={2.25} />
+              {language === 'te' ? '1930 కి కాల్' : 'CALL 1930'}
             </div>
-            <a
-              href="https://cybercrime.gov.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-0.5 block underline opacity-90 hover:opacity-100"
-            >
-              cybercrime.gov.in
-            </a>
-          </div>
+          </a>
           <button
             type="button"
             onClick={handleLogout}
@@ -175,21 +170,13 @@ export const Layout: React.FC = () => {
           </div>
 
           <div className="hidden items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-300 md:flex">
-            <PhoneCall className="h-3.5 w-3.5" />
+            <Phone className="h-4 w-4" strokeWidth={2} />
             <span>{t.common.helplineBanner}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language Switcher */}
-            <button
-              type="button"
-              onClick={() => void setLanguage(language === 'en' ? 'te' : 'en')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-navy-850 dark:text-slate-200 dark:hover:bg-navy-800"
-              title="Switch Language / భాష మార్చండి"
-            >
-              <Globe className="h-3.5 w-3.5 text-blue-500" />
-              {language === 'en' ? 'తెలుగు' : 'English'}
-            </button>
+            {/* Simple Two-Option Flag Language Switch */}
+            <LanguageSwitch compact />
 
             {/* Notifications Bell */}
             <div className="relative">

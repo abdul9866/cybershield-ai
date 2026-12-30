@@ -41,8 +41,8 @@ FastAPI Backend (Validation, Rate Limiting, Security Headers, RBAC)
    ├── RapidOCR ONNX Runtime (in-memory screenshot text extraction)
    ├── OpenCV QRCodeDetector (UPI URI decoding & payee inspection)
    ├── Shared Lexical Feature Extractor (SSRF-safe — never visits URLs)
-   ├── SMS Fraud Model (TF-IDF 1–2 grams + Logistic Regression)
-   ├── Phishing URL Model (Random Forest on 28 lexical features)
+   ├── SMS Fraud Model (TF-IDF 1–2 grams + Logistic Regression v1.0.0 — 5,268 msgs)
+   ├── Phishing URL Model (Logistic Regression v2.0.0-large — 201,040 balanced PhiUSIIL URLs)
    └── Centralized Risk Assessment & Bilingual Explainable AI Engine
         │
         ▼
@@ -83,8 +83,10 @@ See [`docs/ML_EVALUATION_REPORT.md`](ML_EVALUATION_REPORT.md) for the complete t
 - The CyberShield-IN supplemental SMS set is a curated demonstration corpus covering modern Indian scam types absent from the 2011 UCI dataset; its holdout metrics are reported separately from the pure UCI benchmark.
 - Live email/SMS family alerts and password-reset emails require configuring external SMTP/Twilio credentials.
 
-### Future Enhancements
-- Native Android companion app (Flutter) and Chrome extension sharing this FastAPI backend (as scoped in the proposal).
+### Future Enhancements & Proposal Scope Status
+- **Implemented:** React web application, FastAPI backend, ML models, OCR, UPI QR, EN/TE accessibility, Admin dashboard.
+- **Future-ready stub (not activated):** Speak Your Problem (Telugu speech-to-text, `POST /api/speech/transcribe-draft`).
+- **Not yet implemented (Future Scope):** Native Android companion app (Flutter) and JavaScript Chrome extension sharing this FastAPI backend.
 - Additional regional Indian languages (Hindi, Tamil, Kannada, Malayalam).
 - Voice-call scam audio detection (transcribe & classify call audio).
 - On-device lightweight quantized ML models for offline privacy-preserving screening.

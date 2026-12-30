@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -17,11 +18,13 @@ BACKEND_DIR = ROOT / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 sys.path.insert(0, str(ROOT))
 
-# Use isolated temporary SQLite database for automated testing
+# Use isolated temporary SQLite database & ephemeral runtime admin password for testing
 TEST_DB = ROOT / "tests" / "test_cybershield.db"
+TEST_ADMIN_EMAIL = "admin@cybershield.app"
+TEST_ADMIN_PASSWORD = f"Test-{secrets.token_urlsafe(18)}"
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB.as_posix()}"
-os.environ["INITIAL_ADMIN_EMAIL"] = "admin@cybershield.app"
-os.environ["INITIAL_ADMIN_PASSWORD"] = "AdminStrongPass123!"
+os.environ["INITIAL_ADMIN_EMAIL"] = TEST_ADMIN_EMAIL
+os.environ["INITIAL_ADMIN_PASSWORD"] = TEST_ADMIN_PASSWORD
 os.environ["RATE_LIMIT_SCAN_PER_MINUTE"] = "200"
 
 from app.db.init_db import ensure_tables, seed_initial_admin, sync_model_versions  # noqa: E402
@@ -274,7 +277,7 @@ def test_auth_and_full_workflows(client: TestClient):
 
     # --- Admin Analytics & Audit Logs ---
     admin_login = client.post("/api/auth/login", json={
-        "email": "admin@cybershield.app", "password": "AdminStrongPass123!"
+        "email": TEST_ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD
     })
     assert admin_login.status_code == 200
     admin_token = admin_login.json()["access_token"]
@@ -288,7 +291,53 @@ def test_auth_and_full_workflows(client: TestClient):
     assert aana.status_code == 200 and len(aana.json()["daily_activity"]) == 14
 
     amp = client.get("/api/admin/model-performance", headers=_auth_headers(admin_token))
-    assert amp.status_code == 200 and len(amp.json()["models"]) == 2
+    assert amp.status_code == 200
+    active_models = {m["model_type"]: m for m in amp.json()["models"] if m["is_active"]}
+    assert "sms_fraud" in active_models and "phishing_url" in active_models
+    # Verify Admin Dashboard strictly matches actual loaded .joblib artifacts!
+    assert active_models["phishing_url"]["version"] == "2.0.0-large"
+    assert "LogisticRegression" in active_models["phishing_url"]["algorithm"]
+    assert active_models["phishing_url"]["dataset_size"] == 201040
+
+    # --- Unified Smart Scanner ('ONE BIG CHECK BUTTON') ---
+    smart_url = client.post(
+        "/api/scan/smart",
+        headers=_auth_headers(token_a),
+        data={"text": "https://sbi-kyc-update.xyz/login", "hint_type": "auto", "language": "en"},
+    )
+    assert smart_url.status_code == 200
+    assert smart_url.json()["detected_input_type"] == "url"
+    assert smart_url.json()["risk_level"] == "HIGH"
+
+    smart_sms = client.post(
+        "/api/scan/smart",
+        headers=_auth_headers(token_a),
+        data={"text": "CBI police digital arrest money laundering transfer immediately", "hint_type": "auto", "language": "te"},
+    )
+    assert smart_sms.status_code == 200
+    assert smart_sms.json()["detected_input_type"] == "sms"
+    assert smart_sms.json()["risk_level"] == "HIGH"
+
+    smart_ambig = client.post(
+        "/api/scan/smart",
+        headers=_auth_headers(token_a),
+        data={"text": "sbi.xyz check", "hint_type": "auto"},
+    )
+    assert smart_ambig.status_code == 200 and smart_ambig.json()["ambiguous"] is True
+
+    smart_qr = client.post(
+        "/api/scan/smart",
+        headers=_auth_headers(token_a),
+        data={"hint_type": "auto"},
+        files={"file": ("qr.png", qr_bytes, "image/png")},
+    )
+    assert smart_qr.status_code == 200 and smart_qr.json()["detected_input_type"] == "qr"
+
+    # --- Future-ready Speech Module Status (must not call paid services) ---
+    sp = client.get("/api/speech/status", headers=_auth_headers(token_a))
+    assert sp.status_code == 200 and sp.json()["status"] == "future_ready_not_configured"
+    sp_post = client.post("/api/speech/transcribe-draft", headers=_auth_headers(token_a))
+    assert sp_post.status_code == 501
 
     # --- Admin report status update & audit log ---
     upd_rep = client.patch(

@@ -16,6 +16,8 @@ import api from '../services/api';
 import type { DashboardData } from '../types';
 import { useApp } from '../context/AppContext';
 import { RiskBadge } from '../components/RiskBadge';
+import { UnifiedScanner } from '../components/UnifiedScanner';
+import { EmergencyCallBar } from '../components/EmergencyCallBar';
 
 export const DashboardPage: React.FC = () => {
   const { language, t } = useApp();
@@ -108,6 +110,12 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* ONE BIG CHECK BUTTON (Unified Smart Scanner) */}
+      <UnifiedScanner />
+
+      {/* Prominent Emergency Contact Buttons (CALL 1930 + CALL FAMILY) */}
+      <EmergencyCallBar showFamily />
 
       {/* 3 Real DB KPI Cards (PDF p.5: Messages checked | High-risk alerts | Reports drafted) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

@@ -12,6 +12,8 @@ import {
 import api, { getApiErrorMessage } from '../services/api';
 import type { IncidentReport } from '../types';
 import { useApp } from '../context/AppContext';
+import { EmergencyCallBar } from '../components/EmergencyCallBar';
+import { SpeakProblemCard } from '../components/SpeakProblemCard';
 
 export const ScammedPage: React.FC = () => {
   const { language, t } = useApp();
@@ -99,6 +101,12 @@ export const ScammedPage: React.FC = () => {
         </div>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t.scammed.subtitle}</p>
       </div>
+
+      {/* Emergency Direct Call Buttons */}
+      <EmergencyCallBar showFamily />
+
+      {/* Future-Ready Telugu Voice Input Module */}
+      <SpeakProblemCard />
 
       {/* Emergency Helpline Card */}
       <div className="cs-card border-2 border-red-500/40 bg-red-500/5 p-5 space-y-3">
