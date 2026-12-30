@@ -314,7 +314,7 @@ export const ScanResultCard: React.FC<Props> = ({ result }) => {
 
       {/* Probabilistic disclaimer */}
       <p className="border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        {result.disclaimer}
+        {t.common.disclaimerShort}
       </p>
     </div>
   );

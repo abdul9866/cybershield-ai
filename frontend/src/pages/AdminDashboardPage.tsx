@@ -63,6 +63,11 @@ export const AdminDashboardPage: React.FC = () => {
     await loadAll();
   };
 
+  const updateReportStatus = async (reportId: number, status: 'draft' | 'saved' | 'ready_to_file') => {
+    await api.patch(`/admin/reports/${reportId}`, { status });
+    await loadAll();
+  };
+
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -291,7 +296,20 @@ export const AdminDashboardPage: React.FC = () => {
                   <td className="py-2.5 pr-3">{r.category_label}</td>
                   <td className="py-2.5 pr-3">{r.channel}</td>
                   <td className="py-2.5 pr-3">{r.financial_loss_amount ? `${r.currency} ${r.financial_loss_amount}` : '—'}</td>
-                  <td className="py-2.5 pr-3 uppercase font-bold">{r.status}</td>
+                  <td className="py-2.5 pr-3">
+                    <select
+                      aria-label={`Status for ${r.reference_code}`}
+                      value={r.status}
+                      onChange={(e) =>
+                        void updateReportStatus(r.id, e.target.value as 'draft' | 'saved' | 'ready_to_file')
+                      }
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold uppercase dark:border-slate-700 dark:bg-navy-950"
+                    >
+                      <option value="draft">draft</option>
+                      <option value="saved">saved</option>
+                      <option value="ready_to_file">ready_to_file</option>
+                    </select>
+                  </td>
                   <td className="py-2.5 text-slate-500">{new Date(r.created_at).toLocaleDateString()}</td>
                 </tr>
               ))}

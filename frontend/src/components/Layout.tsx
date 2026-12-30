@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   BookOpen,
+  Check,
   FileWarning,
   Globe,
   History,
@@ -20,10 +22,49 @@ import {
   FileText,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import api from '../services/api';
+
+interface AppNotification {
+  id: number;
+  notification_type: string;
+  title: string;
+  message: string;
+  channel: string;
+  delivery_status: string;
+  is_read: boolean;
+  created_at: string;
+}
 
 export const Layout: React.FC = () => {
   const { user, language, theme, setLanguage, setTheme, logout, t } = useApp();
   const navigate = useNavigate();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifs, setNotifs] = useState<AppNotification[]>([]);
+  const [unread, setUnread] = useState(0);
+
+  const loadNotifications = async () => {
+    try {
+      const { data } = await api.get('/notifications');
+      setNotifs(data.items || []);
+      setUnread(data.unread_count || 0);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (user) void loadNotifications();
+  }, [user]);
+
+  const markRead = async (id: number) => {
+    try {
+      await api.post(`/notifications/${id}/read`);
+      setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+      setUnread((prev) => Math.max(0, prev - 1));
+    } catch {
+      // ignore
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -149,6 +190,80 @@ export const Layout: React.FC = () => {
               <Globe className="h-3.5 w-3.5 text-blue-500" />
               {language === 'en' ? 'తెలుగు' : 'English'}
             </button>
+
+            {/* Notifications Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !notifOpen;
+                  setNotifOpen(next);
+                  if (next) void loadNotifications();
+                }}
+                className="relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-navy-850 dark:text-slate-200 dark:hover:bg-navy-800"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="cs-card absolute right-0 top-10 z-50 w-80 max-w-[90vw] bg-white p-3 shadow-2xl dark:bg-navy-900">
+                  <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2 dark:border-slate-800">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      {t.settings.notifications} ({unread})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-[11px] font-medium text-blue-600 dark:text-blue-400"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="max-h-72 space-y-2 overflow-y-auto">
+                    {notifs.length === 0 ? (
+                      <p className="py-4 text-center text-xs text-slate-500">No notifications yet.</p>
+                    ) : (
+                      notifs.slice(0, 12).map((n) => (
+                        <div
+                          key={n.id}
+                          className={`rounded-xl border p-2.5 text-xs ${
+                            n.is_read
+                              ? 'border-slate-200 opacity-75 dark:border-slate-800'
+                              : 'border-blue-500/30 bg-blue-500/5'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-semibold text-slate-900 dark:text-white">{n.title}</p>
+                            {!n.is_read && (
+                              <button
+                                type="button"
+                                onClick={() => void markRead(n.id)}
+                                className="rounded p-0.5 text-blue-600 hover:bg-blue-500/15 dark:text-blue-400"
+                                title="Mark as read"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <p className="mt-1 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+                            {n.message}
+                          </p>
+                          <p className="mt-1 text-[10px] text-slate-400">
+                            {new Date(n.created_at).toLocaleString()} • {n.channel}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Theme Switcher */}
             <button

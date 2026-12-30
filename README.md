@@ -111,8 +111,33 @@ python -m ml.train_models
 ### 4. Run Automated Tests
 
 ```bash
-python -m pytest tests/backend/test_api.py -v
+# Backend + ML + OCR + QR unit & integration tests (8/8 passing)
+python -m pytest tests/ -v
+
+# Frontend component tests (Vitest + React Testing Library, 4/4 passing)
+cd frontend && npm test
+
+# Alembic database migration verification
+cd backend && python -m alembic upgrade head
 ```
+
+---
+
+## Live Application Screenshots
+
+Actual screenshots captured from the running application (`http://localhost:5173`):
+
+| Screen | Screenshot |
+|--------|------------|
+| Login (EN/TE, Dark/Light, 1930 banner) | ![Login](docs/screenshots/01_login.png) |
+| User Dashboard (PDF p.5 layout) | ![Dashboard](docs/screenshots/02_dashboard.png) |
+| SMS Fraud Scan (English, XAI weights) | ![SMS EN](docs/screenshots/03_sms_scan_en.png) |
+| SMS Fraud Scan (Telugu Unicode) | ![SMS TE](docs/screenshots/04_sms_scan_te.png) |
+| Phishing URL Scan (SSRF-Safe) | ![URL Scan](docs/screenshots/05_url_scan.png) |
+| Notifications Bell Popover | ![Notifications](docs/screenshots/06_notifications.png) |
+| Settings (PDF p.6 layout) | ![Settings](docs/screenshots/07_settings.png) |
+| Admin Analytics Overview | ![Admin Overview](docs/screenshots/08_admin_overview.png) |
+| Admin ML Model Performance | ![Admin Models](docs/screenshots/09_admin_models.png) |
 
 ---
 

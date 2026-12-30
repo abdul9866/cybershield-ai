@@ -30,6 +30,7 @@ from app.schemas.api_schemas import (
     RegisterRequest,
     ResetPasswordRequest,
     UserResponse,
+    VerifyEmailRequest,
 )
 
 logger = logging.getLogger("cybershield.auth")
@@ -232,6 +233,27 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
     record.used_at = datetime.now(timezone.utc)
     db.commit()
     return MessageResponse(message="Password has been reset successfully.")
+
+
+@router.post("/verify-email", response_model=MessageResponse)
+def verify_email(payload: VerifyEmailRequest, db: Session = Depends(get_db)):
+    tok_hash = hash_opaque_token(payload.token.strip())
+    record = db.query(AuthToken).filter(
+        AuthToken.token_hash == tok_hash,
+        AuthToken.token_type == "email_verify",
+        AuthToken.used_at.is_(None),
+    ).first()
+    if not record or record.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired email verification token.")
+
+    user = db.query(User).filter(User.id == record.user_id).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    user.email_verified = True
+    record.used_at = datetime.now(timezone.utc)
+    db.commit()
+    return MessageResponse(message="Email address verified successfully.")
 
 
 @router.delete("/account", response_model=MessageResponse)

@@ -28,6 +28,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from app.core.security import is_private_or_metadata_url
 from app.services.scam_content import CATEGORY_LABELS, RECOMMENDATIONS
+from app.services.threat_intel import check_url_threat_intel
 from ml.feature_extractors import (
     URL_FEATURE_NAMES,
     clean_sms_text,
@@ -603,10 +604,28 @@ class RiskAssessmentEngine:
                 "description_te": f"'{feats['registered_domain']}' తెలిసిన అధికారిక డొమైన్ జాబితాలో ఉంది (అయినప్పటికీ పూర్తి URL మరియు HTTPS తనిఖీ చేయండి).",
             })
 
+        # Optional Threat Intelligence lookup (Google Safe Browsing / VirusTotal when keys are configured)
+        threat_intel = {"providers_configured": [], "malicious_flagged": False, "findings": []}
+        if not is_private:
+            threat_intel = check_url_threat_intel(feats["normalized_url"])
+            for finding in threat_intel["findings"]:
+                if finding["status"] == "flagged":
+                    rule_score += 55.0
+                    indicators.append({
+                        "type": "threat_intel",
+                        "name": finding["provider"].lower().replace(" ", "_"),
+                        "weight": 55.0,
+                        "severity": "high",
+                        "description_en": f"{finding['provider']}: {finding['detail']}",
+                        "description_te": f"{finding['provider']}: {finding['detail']}",
+                    })
+
         # Combine ML probability (55%) + transparent lexical rules (max 75%)
         # Note: if strong spoofing/IP/brand-impersonation exists, HTTPS alone must NEVER mask it!
         combined = max(ml_prob * 65.0 + min(rule_score, 55.0), min(rule_score, 95.0))
-        if feats["is_official_domain"] and not is_private:
+        if threat_intel["malicious_flagged"]:
+            combined = max(combined, 85.0)
+        if feats["is_official_domain"] and not is_private and not threat_intel["malicious_flagged"]:
             combined = min(combined, 18.0)
 
         risk_score = int(round(max(0.0, min(100.0, combined))))
@@ -695,6 +714,7 @@ class RiskAssessmentEngine:
                 "uses_https": bool(vec["uses_https"]),
                 "is_official_domain": feats["is_official_domain"],
                 "url_fetched": False,
+                "threat_intel": threat_intel,
                 "ml_phishing_probability": round(ml_prob, 4),
                 "lexical_features": vec,
             },

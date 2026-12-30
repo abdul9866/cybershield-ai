@@ -289,3 +289,17 @@ def test_auth_and_full_workflows(client: TestClient):
 
     amp = client.get("/api/admin/model-performance", headers=_auth_headers(admin_token))
     assert amp.status_code == 200 and len(amp.json()["models"]) == 2
+
+    # --- Admin report status update & audit log ---
+    upd_rep = client.patch(
+        f"/api/admin/reports/{rep_id}",
+        headers=_auth_headers(admin_token),
+        json={"status": "saved"},
+    )
+    assert upd_rep.status_code == 200 and upd_rep.json()["status"] == "saved"
+    logs = client.get("/api/admin/audit-logs", headers=_auth_headers(admin_token))
+    assert logs.status_code == 200 and len(logs.json()["logs"]) >= 1
+
+    # --- Email verification invalid token cleanly returns 400 ---
+    bad_verify = client.post("/api/auth/verify-email", json={"token": "invalid-token-123456789"})
+    assert bad_verify.status_code == 400
