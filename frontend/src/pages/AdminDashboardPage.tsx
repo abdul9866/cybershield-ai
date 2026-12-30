@@ -207,8 +207,14 @@ export const AdminDashboardPage: React.FC = () => {
                   <Cpu className="h-5 w-5 text-cyan-500" />
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">{m.name} (v{m.version})</h3>
                 </div>
-                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  Active • {m.algorithm}
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    m.is_active
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-slate-200 text-slate-600 dark:bg-navy-800 dark:text-slate-400'
+                  }`}
+                >
+                  {m.is_active ? `Active • ${m.algorithm}` : `Archived Baseline • ${m.algorithm}`}
                 </span>
               </div>
               <p className="text-xs text-slate-500">Dataset: {m.dataset_source} ({m.dataset_size?.toLocaleString()} samples)</p>

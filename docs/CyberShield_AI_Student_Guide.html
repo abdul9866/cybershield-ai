@@ -318,9 +318,9 @@
       <div class="pill">PostgreSQL</div>
       <div class="pill">Scikit-learn ML</div>
       <div class="pill">OCR + UPI QR</div>
-      <div class="pill telugu">English &amp; తెలుగు</div>
-      <div class="pill">Explainable AI</div>
-      <div class="pill">Admin Analytics</div>
+      <div class="pill telugu">🇺🇸 English &amp; 🇮🇳 తెలుగు</div>
+      <div class="pill">Simple &amp; Advanced Modes</div>
+      <div class="pill">Telugu Voice Read-Aloud</div>
     </div>
 
     <div class="cover-highlights">
@@ -591,19 +591,19 @@
 <div class="shot-grid">
   <div class="shot">
     <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/01_login.png" alt="Login Screen" />
-    <div class="cap"><strong>1. Login &amp; Auth:</strong> Email/password login, Register, Forgot Password, Reset/Verify Email pages, EN/TE &amp; Dark/Light toggles, 1930 helpline.</div>
+    <div class="cap"><strong>1. Accessible Login &amp; Auth:</strong> Airy light-blue design, <strong>🇺🇸 English | 🇮🇳 తెలుగు</strong> switch, password show/hide toggle, Forgot/Reset/Verify pages, and direct <strong>CALL 1930</strong> button (no login needed!).</div>
   </div>
   <div class="shot">
     <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/02_dashboard.png" alt="User Dashboard" />
-    <div class="cap"><strong>2. User Dashboard (PDF p.5 layout):</strong> Live DB KPI counts, protection status, 4 quick-scan cards, recent results, and safety tips.</div>
+    <div class="cap"><strong>2. Home Dashboard + ONE BIG CHECK Button:</strong> Unified smart scanner (SMS/URL/Screenshot/QR auto-detect), <strong>CALL 1930</strong> &amp; <strong>CALL FAMILY</strong> buttons, live DB KPI counts, and quick actions.</div>
   </div>
   <div class="shot">
-    <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/03_sms_scan_en.png" alt="SMS Scan English" />
-    <div class="cap"><strong>3. SMS Fraud Scan (English):</strong> Digital Arrest sample scored <strong>100/100 HIGH</strong> with 97% confidence, suspicious keywords &amp; XAI weights.</div>
+    <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/03_sms_scan_en.png" alt="SMS Scan Simple/Traffic-Light" />
+    <div class="cap"><strong>3. Traffic-Light Fraud Result (Simple Mode Default):</strong> High-contrast Red/Yellow/Green alert, <strong>STOP! Don't pay. Don't share OTP.</strong>, big <strong>Listen</strong> button, and <strong>CALL 1930 / CALL FAMILY</strong>.</div>
   </div>
   <div class="shot">
-    <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/04_sms_scan_te.png" alt="SMS Scan Telugu" />
-    <div class="cap"><strong>4. Full Telugu Support (<span class="telugu">తెలుగు</span>):</strong> One click switches menus, badges (<span class="telugu">అధికం HIGH</span>), categories, and XAI explanations to Telugu Unicode!</div>
+    <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/04_sms_scan_te.png" alt="SMS Scan Telugu Unicode" />
+    <div class="cap"><strong>4. Full Telugu Mode (<span class="telugu">తెలుగు</span>) + TTS:</strong> One click switches UI, warnings (<span class="telugu">ఆగండి! డబ్బు పంపవద్దు.</span>), and browser Telugu voice read-aloud (<span class="telugu">వినండి / ఆపండి</span>).</div>
   </div>
 </div>
 
@@ -629,10 +629,26 @@
 
 <div class="shot" style="margin: 10px 0;">
   <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/09_admin_models.png" alt="Admin ML Model Performance" />
-  <div class="cap"><strong>9. Admin ML Model Performance Tab:</strong> Shows live database-synced accuracy, precision, recall, F1, FPR, latency, and confusion matrices for both trained models.</div>
+  <div class="cap"><strong>9. Admin ML Model Performance Tab (Synced with Live Artifacts!):</strong> Displays exact metadata read directly from the loaded <code>.joblib</code> models — SMS <code>TF-IDF + LogisticRegression v1.0.0</code> (5,268 msgs) &amp; URL <code>LogisticRegression v2.0.0-large</code> (<strong>201,040</strong> balanced PhiUSIIL URLs).</div>
 </div>
 
-<h3>Other Implemented Screens (Modules 8, 9, 10, 11, 13, 14)</h3>
+<h3>Accessibility-First Upgrades &amp; Project Scope Audit (vs. Proposal)</h3>
+<table>
+  <tr><th style="width:28%;">Module / Component</th><th style="width:18%;">Status</th><th>Details</th></tr>
+  <tr><td><strong>React Web Application</strong></td><td><span class="badge-low">IMPLEMENTED</span></td><td>Simple (default) &amp; Advanced modes, Traffic-Light results, Telugu TTS Listen/Stop, ONE BIG CHECK Button (<code>/api/scan/smart</code>), CALL 1930 &amp; CALL FAMILY, Picture-Based 3-step Scam Guides, <code>🇺🇸 English | 🇮🇳 తెలుగు</code> switch, Admin Analytics.</td></tr>
+  <tr><td><strong>FastAPI Backend + ML + OCR + QR</strong></td><td><span class="badge-low">IMPLEMENTED</span></td><td>REST APIs, JWT/bcrypt/RBAC, SSRF-safe lexical URL model (<code>v2.0.0-large</code>), SMS model (<code>v1.0.0</code>), RapidOCR, OpenCV QR decoder, OTP redaction.</td></tr>
+  <tr><td><strong>PostgreSQL Schema + Alembic</strong></td><td><span class="badge-low">IMPLEMENTED</span></td><td>11 normalized tables (<code>database/schema.sql</code> + <code>0001_initial_schema.py</code>). Connect live Supabase DB URI when deploying.</td></tr>
+  <tr><td><strong>Speak Your Problem (Telugu STT)</strong></td><td><span class="badge-med">FUTURE STUB</span></td><td>Architecture endpoints (<code>GET /api/speech/status</code>, <code>POST /api/speech/transcribe-draft</code> returning <code>501</code>). No paid STT activated without approval.</td></tr>
+  <tr><td><strong>External Alerts &amp; Threat Intel</strong></td><td><span class="badge-med">OPTIONAL KEYS</span></td><td>SMTP, Twilio, Google Safe Browsing &amp; VirusTotal turn on when credentials are added to <code>.env</code>.</td></tr>
+  <tr><td><strong>Android App (Flutter) &amp; Chrome Extension</strong></td><td><span class="badge-high">FUTURE SCOPE</span></td><td>Scoped in the original proposal PDF, <strong>not implemented</strong> in this web repository.</td></tr>
+</table>
+
+<div class="shot" style="margin: 8px 0;">
+  <img src="file:///C:/Users/ABDUL%20RAHAMTULLA/Downloads/wealthpilot-ai/cybershield-ai/docs/screenshots/10_guides_pictures.png" alt="Picture-Based Scam Guides" />
+  <div class="cap"><strong>10. Picture-Based Scam Education (7 Categories):</strong> Original, friendly 3-step visual stories (<em>1. How it begins → 2. The trick → 3. Stay safe</em>) with natural English &amp; Telugu explanations.</div>
+</div>
+
+<h3>Other Implemented Screens (Modules 8, 9, 11, 13, 14)</h3>
 <div class="grid-2">
   <div class="card"><h4>Screenshot Scanner (OCR) — <code>/scan/image</code></h4><p>Upload a JPG/PNG screenshot (max 5 MB). <code>RapidOCR</code> extracts the text in-memory and runs it straight through the SMS fraud detection engine.</p></div>
   <div class="card"><h4>UPI QR Scanner — <code>/scan/qr</code></h4><p>Upload a QR image. <code>OpenCV</code> decodes <code>upi://pay?...</code> and shows Payee Name, UPI ID, Amount, Note &amp; warnings. Never initiates a payment.</p></div>
@@ -734,10 +750,11 @@ python -m uvicorn app.main:app --reload --port 8000                npm run dev</
 
 <p style="font-size:8.3pt;"><strong>Secure admin setup (never hardcode passwords!):</strong> Run <code>cd backend ; python scripts/create_admin.py</code> to create or rotate an admin account interactively using hidden input + bcrypt hashing.</p>
 
-<pre style="padding:7px 10px; font-size:7.3pt; line-height:1.35;">python -m pytest tests/ -v                 # Backend + ML + OCR + UPI QR + RBAC + Isolation (8/8 passing)
-cd frontend ; npm test                     # Vitest + React Testing Library component tests (4/4 passing)
+<pre style="padding:7px 10px; font-size:7.3pt; line-height:1.35;">python -m pytest tests/ -v                 # Backend + ML + Smart Scan + Model Sync + OCR + QR (8/8 passing)
+cd frontend ; npm test                     # Vitest + React Testing Library component tests (8/8 passing)
 cd backend  ; python -m alembic upgrade head   # Verify Alembic database migration
-python -m ml.large_scale_benchmark         # Optional: re-run 72K Smishing + 201K PhiUSIIL benchmark</pre>
+python -m ml.train_models                  # Retrain SMS model (UCI 5,142 + CyberShield-IN 126 = 5,268)
+python -m ml.large_scale_benchmark         # Retrain URL v2.0.0-large (201,040 PhiUSIIL) + 72K Smishing benchmark</pre>
 
 <!-- ================= CHAPTER 9 ================= -->
 <div class="chapter-tag" style="margin-top: 8px;">Chapter 9</div>
@@ -808,7 +825,7 @@ python -m ml.large_scale_benchmark         # Optional: re-run 72K Smishing + 201
 
 <div class="qa"><p class="q">Q18. How is Family Alert privacy-safe?</p><p class="a">It requires explicit consent before adding a trusted contact, and only sends a high-level risk alert (e.g., "HIGH-risk Digital Arrest alert") — never the user's raw sensitive SMS content.</p></div>
 
-<div class="qa"><p class="q">Q19. What tests verify your application works?</p><p class="a"><strong>8/8 pytest tests</strong> (auth, RBAC, isolation, SMS, URL, SSRF, OTP redaction, real OCR, real UPI QR, reports, admin, ML unit tests) + <strong>4/4 Vitest component tests</strong> + live browser walkthrough (0 console errors, 0 failed API calls).</p></div>
+<div class="qa"><p class="q">Q19. What tests verify your application works?</p><p class="a"><strong>8/8 pytest tests</strong> (auth, RBAC, isolation, SMS, URL, SSRF, OTP redaction, smart scan, speech 501, real OCR, real UPI QR, live .joblib model sync, ML unit tests) + <strong>8/8 Vitest component tests</strong> (traffic-light, Simple/Advanced mode, language switch, tel:1930, illustrations). Final manual acceptance testing is reserved for the project owner.</p></div>
 
 <div class="qa"><p class="q">Q20. What is your future work / enhancement scope?</p><p class="a">Adding the scoped Flutter Android app &amp; Chrome extension sharing the same FastAPI backend, more Indian languages (Hindi, Tamil, Kannada), voice-call scam audio detection, and on-device offline ML models.</p></div>
 

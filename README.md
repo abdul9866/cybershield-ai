@@ -160,6 +160,7 @@ Actual screenshots captured from the running application (`http://localhost:5173
 | Settings (PDF p.6 layout) | ![Settings](docs/screenshots/07_settings.png) |
 | Admin Analytics Overview | ![Admin Overview](docs/screenshots/08_admin_overview.png) |
 | Admin ML Model Performance | ![Admin Models](docs/screenshots/09_admin_models.png) |
+| Picture-Based Scam Guides | ![Picture Guides](docs/screenshots/10_guides_pictures.png) |
 
 ---
 
