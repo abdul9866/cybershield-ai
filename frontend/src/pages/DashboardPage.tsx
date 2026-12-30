@@ -169,10 +169,10 @@ export const DashboardPage: React.FC = () => {
                 className="cs-card group flex flex-col justify-between p-5 transition hover:-translate-y-0.5 hover:border-blue-500/50 hover:shadow-md"
               >
                 <div>
-                  <div className={`mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${act.color} text-white shadow-sm`}>
-                    <Icon className="h-5 w-5" />
+                  <div className={`mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${act.color} text-white shadow-md`}>
+                    <Icon className="h-7 w-7" strokeWidth={2.3} />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{act.title}</h3>
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{act.title}</h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{act.desc}</p>
                 </div>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400">

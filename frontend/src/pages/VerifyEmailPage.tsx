@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Shield } from 'lucide-react';
 import api, { getApiErrorMessage } from '../services/api';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 
 export const VerifyEmailPage: React.FC = () => {
   const [params] = useSearchParams();
@@ -28,6 +29,9 @@ export const VerifyEmailPage: React.FC = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-navy-950">
       <div className="cs-card w-full max-w-md space-y-5 p-7 text-center">
+        <div className="flex justify-center">
+          <LanguageSwitch compact />
+        </div>
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
           <Shield className="h-6 w-6" />
         </div>

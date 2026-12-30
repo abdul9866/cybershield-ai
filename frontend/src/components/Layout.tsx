@@ -72,30 +72,30 @@ export const Layout: React.FC = () => {
   };
 
   const navItems = [
-    { to: '/dashboard', label: t.nav.home, icon: Home },
-    { to: '/scan/sms', label: t.nav.smsScan, icon: MessageSquare },
-    { to: '/scan/url', label: t.nav.urlScan, icon: LinkIcon },
-    { to: '/scan/image', label: t.nav.imageScan, icon: ImageIcon },
-    { to: '/scan/qr', label: t.nav.qrScan, icon: QrCode },
-    { to: '/guides', label: t.nav.guides, icon: BookOpen },
-    { to: '/scammed', label: t.nav.scammed, icon: ShieldAlert },
-    { to: '/history', label: t.nav.history, icon: Clock },
-    { to: '/reports', label: t.nav.reports, icon: FileText },
-    { to: '/settings', label: t.nav.settings, icon: Settings },
+    { to: '/dashboard', label: t.nav.home, icon: Home, tile: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' },
+    { to: '/scan/sms', label: t.nav.smsScan, icon: MessageSquare, tile: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' },
+    { to: '/scan/url', label: t.nav.urlScan, icon: LinkIcon, tile: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300' },
+    { to: '/scan/image', label: t.nav.imageScan, icon: ImageIcon, tile: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300' },
+    { to: '/scan/qr', label: t.nav.qrScan, icon: QrCode, tile: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' },
+    { to: '/guides', label: t.nav.guides, icon: BookOpen, tile: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' },
+    { to: '/scammed', label: t.nav.scammed, icon: ShieldAlert, tile: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300' },
+    { to: '/history', label: t.nav.history, icon: Clock, tile: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' },
+    { to: '/reports', label: t.nav.reports, icon: FileText, tile: 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300' },
+    { to: '/settings', label: t.nav.settings, icon: Settings, tile: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
   ];
 
   const mobileBottomItems = [
     { to: '/dashboard', label: t.nav.home, icon: Home },
+    { to: '/guides', label: language === 'te' ? 'గైడ్లు' : 'Guides', icon: BookOpen },
     { to: '/history', label: t.nav.history, icon: Clock },
-    { to: '/reports', label: t.nav.reports, icon: FileText },
     { to: '/settings', label: t.nav.settings, icon: Settings },
   ];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+    `flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-bold transition ${
       isActive
-        ? 'bg-blue-600 text-white shadow-sm'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-white'
+        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-navy-800 dark:hover:text-white'
     }`;
 
   return (
@@ -116,22 +116,44 @@ export const Layout: React.FC = () => {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink key={item.to} to={item.to} className={linkClass}>
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                        isActive ? 'bg-white/20 text-white' : item.tile
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={2.3} />
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
 
           {user?.role === 'admin' && (
-            <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
               <NavLink to="/admin" className={linkClass}>
-                <LayoutDashboard className="h-4 w-4 shrink-0" />
-                <span>{t.nav.admin}</span>
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300'
+                      }`}
+                    >
+                      <LayoutDashboard className="h-5 w-5" strokeWidth={2.3} />
+                    </span>
+                    <span>{t.nav.admin}</span>
+                  </>
+                )}
               </NavLink>
             </div>
           )}
@@ -285,21 +307,47 @@ export const Layout: React.FC = () => {
           <Outlet />
         </main>
 
-        {/* Mobile Bottom Navigation (matches PDF p.5 layout: Home | History | Reports | Settings) */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white py-2 dark:border-slate-800 dark:bg-navy-900 lg:hidden">
-          {mobileBottomItems.map((item) => {
+        {/* Mobile Bottom Navigation — large touch icons + central red CALL 1930 button */}
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t-2 border-slate-200 bg-white py-1.5 shadow-lg dark:border-slate-800 dark:bg-navy-900 lg:hidden">
+          {mobileBottomItems.slice(0, 2).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium ${
-                    isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'
+                  `flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold ${
+                    isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'
                   }`
                 }
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-6 w-6" strokeWidth={2.3} />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+
+          <a
+            href="tel:1930"
+            className="mx-auto flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-red-600 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-md active:scale-95"
+          >
+            <Phone className="h-5 w-5" strokeWidth={2.5} />
+            <span>1930</span>
+          </a>
+
+          {mobileBottomItems.slice(2).map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold ${
+                    isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'
+                  }`
+                }
+              >
+                <Icon className="h-6 w-6" strokeWidth={2.3} />
                 <span>{item.label}</span>
               </NavLink>
             );
