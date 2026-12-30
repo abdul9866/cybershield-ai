@@ -18,6 +18,7 @@ import { useApp } from '../context/AppContext';
 import { RiskBadge } from '../components/RiskBadge';
 import { UnifiedScanner } from '../components/UnifiedScanner';
 import { EmergencyCallBar } from '../components/EmergencyCallBar';
+import { SpeakProblemCard } from '../components/SpeakProblemCard';
 
 export const DashboardPage: React.FC = () => {
   const { language, t } = useApp();
@@ -113,6 +114,9 @@ export const DashboardPage: React.FC = () => {
 
       {/* ONE BIG CHECK BUTTON (Unified Smart Scanner) */}
       <UnifiedScanner />
+
+      {/* Speak Your Problem (Telugu & English Voice Input) */}
+      <SpeakProblemCard />
 
       {/* Prominent Emergency Contact Buttons (CALL 1930 + CALL FAMILY) */}
       <EmergencyCallBar showFamily />

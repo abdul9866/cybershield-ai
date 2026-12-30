@@ -25,7 +25,7 @@ export const ScammedPage: React.FC = () => {
   const [channel, setChannel] = useState(prefill.channel || 'SMS');
   const [suspectedContact, setSuspectedContact] = useState(prefill.suspectedContact || '');
   const [lossAmount, setLossAmount] = useState('');
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(prefill.prefillDescription || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -105,8 +105,8 @@ export const ScammedPage: React.FC = () => {
       {/* Emergency Direct Call Buttons */}
       <EmergencyCallBar showFamily />
 
-      {/* Future-Ready Telugu Voice Input Module */}
-      <SpeakProblemCard />
+      {/* Interactive Telugu/English Voice Input — fills report description directly */}
+      <SpeakProblemCard embeddedInForm onTranscript={(spoken) => setDescription(spoken)} />
 
       {/* Emergency Helpline Card */}
       <div className="cs-card border-2 border-red-500/40 bg-red-500/5 p-5 space-y-3">
