@@ -17,9 +17,11 @@ class Base(DeclarativeBase):
 def _build_engine():
     settings = get_settings()
     db_url = settings.DATABASE_URL
-    # Normalize Heroku/Render/Supabase postgres:// scheme for SQLAlchemy 2.x
+    # Normalize postgres:// and bare postgresql:// for SQLAlchemy 2.1+ (which defaults to psycopg v3)
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif db_url.startswith("postgresql://"):
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
     is_sqlite = db_url.startswith("sqlite")
     connect_args = {"check_same_thread": False} if is_sqlite else {}
